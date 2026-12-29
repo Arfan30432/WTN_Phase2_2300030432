@@ -1,4 +1,4 @@
-# Capstone_Project — MediCare Indian Hospital Management System (HMS)
+# Hospital Management System HMS
 
 A full-stack, responsive **Hospital Management System** designed for Indian outpatient clinics and multi-specialty hospitals. Built with a **7-microservice backend + API Gateway** and a **React + TypeScript + Tailwind CSS** frontend featuring editorial healthcare design, role-based access control, 12-digit Aadhaar ID support, NMC registration numbers, and INR/GST billing.
 
