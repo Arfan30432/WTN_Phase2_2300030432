@@ -1,0 +1,14 @@
+{
+  "name": "capstone_project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capstone_Project — MediCare Indian Hospital Management System (7 microservices, API Gateway, React + TypeScript)",
+  "type": "module",
+  "scripts": {
+    "start:backend": "node scripts/start-all.mjs",
+    "seed": "node scripts/seed-all.mjs",
+    "test:api": "node scripts/test-integration.mjs",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}
