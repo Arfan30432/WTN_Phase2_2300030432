@@ -247,7 +247,7 @@ git clone https://github.com/Arfan30432/WTN_Phase2_2300030432.git
 ### Step 2: Navigate to the Project
 
 ```bash
-cd "Hospital Management System"
+cd WTN_Phase2_2300030432
 ```
 
 ### Step 3: Install Dependencies
