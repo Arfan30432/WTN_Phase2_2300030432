@@ -241,7 +241,7 @@ The application uses SQLite databases for data persistence.
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <https://github.com/Arfan30432/WTN_Phase2_2300030432>
+git clone https://github.com/Arfan30432/WTN_Phase2_2300030432.git
 ```
 
 ### Step 2: Navigate to the Project
