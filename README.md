@@ -1,247 +1,333 @@
-# Hospital Management System HMS
+# Capstone Project – Hospital Management System
 
-A full-stack, responsive **Hospital Management System** designed for Indian outpatient clinics and multi-specialty hospitals. Built with a **7-microservice backend + API Gateway** and a **React + TypeScript + Tailwind CSS** frontend featuring editorial healthcare design, role-based access control, 12-digit Aadhaar ID support, NMC registration numbers, and INR/GST billing.
+**Developed By:** MOHAMMAD ARFAN
+**Student ID:** 2300030432
+
+A full-stack Hospital Management System (HMS) designed to streamline hospital operations through a centralized platform. The application provides dedicated modules for patient management, doctor management, appointment scheduling, medical records, billing, and notifications.
+
+Built using a microservices architecture with a centralized API Gateway and a modern frontend.
 
 > **Demonstration Notice:** All patient profiles, Aadhaar IDs, NMC registration numbers, medical records, prescriptions, invoices, payment histories, and testimonials in this repository are **fictional sample data** intended solely for software demonstration and academic evaluation.
 
 ---
 
-## Table of Contents
+## 1. Project Overview
 
-- [Key Features](#-key-features)
-- [Architecture Overview](#-architecture-overview)
-- [Microservices Reference](#-microservices-reference)
-- [User Roles &amp; Demo Accounts](#-user-roles--demo-accounts)
-- [Project Structure](#-project-structure)
-- [Quick Start (Local)](#-quick-start-local)
-- [Docker &amp; MySQL Deployment](#-docker--mysql-deployment)
-- [REST API Reference](#-rest-api-reference)
-- [Security &amp; Data Integrity](#-security--data-integrity)
-- [Testing &amp; Verification](#-testing--verification)
+**Project Name:** MediCare – Hospital Management System
 
----
+**Architecture:** Microservices Architecture
 
-## Key Features
+**Frontend:** React.js, TypeScript, Vite, Tailwind CSS
 
-### Indian Healthcare Localization
+**Backend:** Node.js
 
-- **Currency & Timezone:** Indian Rupee (`₹ INR`) with `en-IN` lakh/crore grouping, `DD Mon YYYY` dates, and **IST** timestamps (PDF receipts use `Rs.` for reliable Helvetica font rendering).
-- **Patient Identifiers:** Optional **12-digit Aadhaar ID** (`XXXX XXXX XXXX`), City, State, 6-digit PIN Code, and Insurance / **Ayushman Bharat PM-JAY** / CGHS / TPA scheme.
-- **Doctor Identifiers (NMC):** **NMC / State Medical Council Registration Number** (e.g., `KMC-48219`, `TNMC-72310`, `DMC-50321`), Indian qualifications (`MBBS, MD, DM`, `MBBS, MS, DNB`, `BDS, MDS`), and spoken languages.
-- **GST-Aware Billing:** Hospital GSTIN (`29AABCM1234F1Z5` placeholder), clinical healthcare services marked GST-exempt under **Notification No. 12/2017-Central Tax (Rate)**, and optional taxable **CGST + SGST** 50/50 split (`5%`, `12%`, `18%`).
-- **Indian Payment Methods (Test Mode):** `UPI` (BHIM / PhonePe / GPay), `CASH`, `DEBIT_CARD` (RuPay / Visa), `CREDIT_CARD`, `NET_BANKING`, `AYUSHMAN_PMJAY`, and `INSURANCE_TPA`.
-- **Emergency & Compliance:** **`108` / `112`** emergency helplines, Indiranagar Bengaluru campus map, and **DPDP Act, 2023** aligned privacy & terms pages.
+**Database:** SQLite (with MySQL 8.0 schema & Docker Compose support)
 
-### Functional Modules
+**API Communication:** REST APIs
 
-1. **Public Hospital Website** — Editorial homepage with quick specialist finder, live API stats, campus photography, 10 speciality pages, consultant directory with studio portraits, facilities, contact & map.
-2. **Authentication & RBAC** — Self-service patient registration, JWT access/refresh tokens, logout revocation, password reset flow, and profile management.
-3. **Patient Management** — CRUD, unique `PAT-#####` codes, 12-digit Aadhaar IDs, emergency contacts, pagination, search, and CSV export.
-4. **Doctor & Department Management** — Manage 10 departments, doctor profiles, NMC Reg. Nos., fees, and validated profile photo uploads.
-5. **Availability Scheduling** — Weekly OPD hours, break windows, slot duration intervals, and blocked dates/holidays.
-6. **Appointment Booking** — List + monthly calendar views, live slot picker, check-in, reschedule, cancel, and **atomic double-booking prevention**.
-7. **Electronic Medical Records (EMR)** — Symptoms, diagnosis, treatment, allergies, vitals, doctor notes, and immutable modification audit trail.
-8. **Digital Prescriptions** — Multi-medicine prescriptions embedding Patient Aadhaar ID & Doctor NMC Reg. No., print view, and **PDF download** (`RX-#####.pdf`).
-9. **Billing, Payments & History** — Server-calculated invoices, **PDF receipts** (`INV-#####.pdf`), CSV export, Recharts revenue analytics, and unified chronological patient history.
+**Development Environment:** Visual Studio Code
+
+MediCare aims to simplify hospital administration, improve information management, and provide an integrated platform for managing day-to-day hospital activities, including Indian healthcare localization (`₹ INR`, IST timestamps, 12-digit Aadhaar IDs, NMC registration numbers, and GST-aware billing).
 
 ---
 
-## Architecture Overview
+## 2. Key Features and Modules
 
-```mermaid
-flowchart LR
-  FE["React + TypeScript Frontend<br/>(:5173)"] --> GW["API Gateway<br/>(:8080)"]
-  GW --> AUTH["AuthService<br/>(:8081 · auth.db)"]
-  GW --> PAT["PatientService<br/>(:8082 · patients.db)"]
-  GW --> DOC["DoctorService<br/>(:8083 · doctors.db)"]
-  GW --> APT["AppointmentService<br/>(:8084 · appointments.db)"]
-  GW --> EMR["MedicalRecordService<br/>(:8085 · medical-records.db)"]
-  GW --> BILL["BillingService<br/>(:8086 · billing.db)"]
-  GW --> NOTIF["NotificationService<br/>(:8087 · notifications.db)"]
-```
+The application consists of the following modules:
 
-> **Runtime Note:** No local MySQL server or Spring Cloud Gateway was present in the development environment, so the runnable backend uses **Node.js v23 built-in `node:http`, `node:crypto`, and `node:sqlite`** (zero external native dependencies, persistent per-service databases). A normalized **MySQL 8.0 schema** ([database/mysql_schema.sql](database/mysql_schema.sql)) and **Docker Compose** setup ([docker-compose.yml](docker-compose.yml)) are included for containerized or MySQL deployments.
+| S.No | Module                          | Description                                                                                              |
+| ---- | ------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1    | Authentication & RBAC           | User login, self-service registration, JWT tokens, and role-based access control                         |
+| 2    | Dashboard                       | Overview of hospital activities, live API stats, and Recharts analytics                                  |
+| 3    | Patient Management              | Add, view, update, search, export CSV, and manage patient details (`PAT-#####`, Aadhaar ID)            |
+| 4    | Doctor Management               | Manage doctor profiles (NMC Reg. No.), 10 departments, and OPD availability                              |
+| 5    | Appointment Management          | Schedule, reschedule, check-in, cancel, and prevent double-booking                                       |
+| 6    | Medical Records & Prescriptions | Maintain EMR, vitals, allergies, audit trails, and download PDF prescriptions (`RX-#####.pdf`)         |
+| 7    | Billing Management              | Generate INR/GST invoices, record payments (UPI, Cash, Card, Ayushman PM-JAY), and download PDF receipts |
+| 8    | Notification Management         | Manage in-app and simulated email/SMS system notifications                                               |
 
----
+### User Roles & Demo Accounts
 
-## Microservices Reference
-
-| Service                          | Port     | Database               | Core Responsibilities                                                                                             |
-| -------------------------------- | -------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **api-gateway**            | `8080` | —                     | Reverse proxy, CORS, sliding-window rate limiting, `/api/public/stats`, `/api/gateway/health`                 |
-| **auth-service**           | `8081` | `auth.db`            | Registration, login, JWT HS256, refresh/logout, scrypt hashing, password resets, RBAC, audit logs                 |
-| **patient-service**        | `8082` | `patients.db`        | Patient profiles (`PAT-#####`), 12-digit Aadhaar IDs, emergency contacts, cross-service `/history` aggregator |
-| **doctor-service**         | `8083` | `doctors.db`         | Doctors (NMC Reg. No.), 10 departments, photo upload, weekly schedules, blocked dates, slot generator             |
-| **appointment-service**    | `8084` | `appointments.db`    | Booking, rescheduling, cancellation, check-in, atomic `appointment_slots` lock preventing double booking        |
-| **medical-record-service** | `8085` | `medical-records.db` | EMR, consultations, multi-medicine prescriptions, modification audit trail                                        |
-| **billing-service**        | `8086` | `billing.db`         | Itemized INR invoices, CGST/SGST split, simulated payments, revenue reports                                       |
-| **notification-service**   | `8087` | `notifications.db`   | In-app and simulated email/SMS notifications, unread tracking, mark-read endpoints                                |
+| Role                    | Email                               | Password        |
+| ----------------------- | ----------------------------------- | --------------- |
+| **Admin**         | `admin@medicarehms.demo`          | `Admin@123`   |
+| **Doctor**        | `dr.arjun.mehta@medicarehms.demo` | `Doctor@123`  |
+| **Patient**       | `ananya.sharma@medicarehms.demo`  | `Patient@123` |
+| **Receptionist**  | `reception@medicarehms.demo`      | `Staff@123`   |
+| **Billing Staff** | `billing@medicarehms.demo`        | `Billing@123` |
 
 ---
 
-## User Roles & Demo Accounts
+## 3. System Architecture
 
-| Role                    | Email                               | Password        | Permissions                                                                           |
-| ----------------------- | ----------------------------------- | --------------- | ------------------------------------------------------------------------------------- |
-| **Admin**         | `admin@medicarehms.demo`          | `Admin@123`   | Full access: analytics, users, audit logs, departments, doctors, microservices health |
-| **Doctor**        | `dr.arjun.mehta@medicarehms.demo` | `Doctor@123`  | Assigned appointments, OPD availability, EMR, prescriptions                           |
-| **Patient**       | `ananya.sharma@medicarehms.demo`  | `Patient@123` | Book/cancel own visits, view own EMR & Rx PDFs, view/pay own invoices                 |
-| **Receptionist**  | `reception@medicarehms.demo`      | `Staff@123`   | Register patients, book appointments, manage front-desk check-ins                     |
-| **Billing Staff** | `billing@medicarehms.demo`        | `Billing@123` | Generate INR/GST invoices, record payments, revenue analytics                         |
+The application follows a microservices architecture in which individual services handle specific business functionalities.
 
-Preloaded fictional dataset: **10 departments**, **10 doctors**, **20 patients**, **15 appointments**, **10 EMR records**, **10 prescriptions**, **10 invoices**, **10 payments**, and **6 notifications**.
+### Backend Services
 
----
+| Service                | Port | Database               | Responsibility                                   |
+| ---------------------- | ---- | ---------------------- | ------------------------------------------------ |
+| Authentication Service | 8081 | `auth.db`            | Authentication, JWT, RBAC, and user management   |
+| Patient Service        | 8082 | `patients.db`        | Patient operations and chronological history     |
+| Doctor Service         | 8083 | `doctors.db`         | Doctor operations, departments, and OPD slots    |
+| Appointment Service    | 8084 | `appointments.db`    | Appointment operations and atomic slot locking   |
+| Medical Record Service | 8085 | `medical-records.db` | Medical record (EMR) and prescription operations |
+| Billing Service        | 8086 | `billing.db`         | Billing, GST, and payment operations             |
+| Notification Service   | 8087 | `notifications.db`   | Notification operations                          |
+| API Gateway            | 8080 | —                     | Centralized API routing, CORS, and rate limiting |
 
-## Project Structure
+### Architecture Flow
 
-```text
-Capstone_Project/
-├── backend/
-│   ├── Dockerfile
-│   ├── api-gateway/server.mjs          # Port 8080 API Gateway & health aggregator
-│   ├── shared/                         # env, db, crypto, http, auth, internal client
-│   ├── services/                       # 7 independent microservices
-│   │   ├── auth-service/
-│   │   ├── patient-service/
-│   │   ├── doctor-service/
-│   │   ├── appointment-service/
-│   │   ├── medical-record-service/
-│   │   ├── billing-service/
-│   │   └── notification-service/
-│   └── data/                           # Per-service SQLite databases (auto-created)
-├── frontend/
-│   ├── Dockerfile
-│   ├── nginx.conf
-│   ├── public/images/                  # Hospital campus & doctor studio photography
-│   └── src/
-│       ├── components/                 # layout/, shared/, ui/ primitives
-│       ├── context/                    # AuthContext, ThemeContext, ToastContext
-│       ├── lib/                        # api.ts, pdf.ts, utils.ts
-│       ├── pages/                      # public/, dashboard/ (5 roles), modules/ (12 views)
-│       └── types/hms.ts
-├── database/mysql_schema.sql           # Normalized MySQL 8.0 relational schema
-├── scripts/
-│   ├── seed-all.mjs                    # Idempotent Indian demo dataset seeder
-│   ├── start-all.mjs                   # Starts all 7 services + API Gateway
-│   └── test-integration.mjs            # End-to-end API, RBAC & concurrency test suite
-├── docker-compose.yml                  # Optional MySQL 8.0 profile included
-├── .env.example                        # Centralized environment configuration template
-└── package.json
-```
+Frontend (React + Vite) → API Gateway → Individual Microservices → SQLite Databases
 
 ---
 
-## Quick Start (Local)
+## 4. Technology Stack
+
+### Frontend
+
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
+- HTML5 & CSS3
+
+### Backend
+
+- Node.js (`node:http`, `node:crypto`, `node:sqlite`)
+- REST APIs
+- Microservices Architecture
+
+### Database
+
+- SQLite (local runtime)
+- MySQL 8.0 (`database/mysql_schema.sql` & `docker-compose.yml` included)
+
+### Tools
+
+- Visual Studio Code
+- Git & GitHub
+- npm
+- Google Chrome
+
+---
+
+## 5. Project and Module functionalitites
+
+The following screenshots demonstrate the application's interface and functional testing results.
+
+### 5.1 Dashboard Module
+
+**Description:** Displays an overview of hospital operations, including relevant statistics and navigation to different modules.
+
+**Testing Status:** PASS
+
+### 5.2 Authentication Module
+
+**Description:** Handles user login and registration.
+
+**Testing Status:** PASS
+
+### 5.3 Patient Management Module
+
+**Functionalities:**
+
+- Add new patients.
+- View patient details.
+- Update patient information.
+- Delete patient records.
+
+**Testing Status:** PASS
+
+### 5.4 Doctor Management Module
+
+**Functionalities:**
+
+- Add doctor details.
+- View doctor profiles.
+- Update doctor information.
+- Manage doctor records.
+
+**Testing Status:** PASS
+
+### 5.5 Appointment Management Module
+
+**Functionalities:**
+
+- Book appointments.
+- View scheduled appointments.
+- Update appointment details.
+- Manage appointment status.
+
+**Testing Status:** PASS
+
+### 5.6 Medical Records Module
+
+**Functionalities:**
+
+- Create medical records.
+- View patient medical history.
+- Maintain medical information.
+
+**Testing Status:** PASS
+
+### 5.7 Billing Management Module
+
+**Functionalities:**
+
+- Generate patient bills.
+- View billing details.
+- Manage payment information.
+- Track billing records.
+
+**Testing Status:** PASS
+
+### 5.8 Notification Module
+
+**Functionalities:**
+
+- Display notifications.
+- Manage notification records.
+- Verify notification functionality.
+
+**Testing Status:** PASS
+
+---
+
+## 6. Backend and API Verification
+
+The backend consists of seven independent microservices and one API Gateway.
+
+### Backend Startup Evidence
+
+**Verification:**
+
+- All seven microservices started successfully.
+- API Gateway started successfully.
+- All services are listening on their configured ports.
+
+### API Connectivity Verification
+
+**Verification:**
+
+- Frontend API requests reach the backend.
+- API responses are received successfully.
+- No unexpected API errors during the verified test scenarios.
+
+---
+
+## 7. Database Verification
+
+The application uses SQLite databases for data persistence.
+
+**Verification:**
+
+- Database connectivity.
+- Data insertion.
+- Data retrieval.
+- Data updates.
+- Data deletion, where applicable.
+
+---
+
+## 8. Installation and Execution
 
 ### Prerequisites
 
-- **Node.js 22.5+** (verified on Node.js `v23.5.0`)
-- **npm 10+**
+- Node.js
+- npm
+- Visual Studio Code
+- Google Chrome
 
-### 1. Install Frontend Dependencies
+### Step 1: Clone the Repository
 
 ```bash
+git clone <https://github.com/Arfan30432/WTN_Phase2_2300030432>
+```
+
+### Step 2: Navigate to the Project
+
+```bash
+cd "Hospital Management System"
+```
+
+### Step 3: Install Dependencies
+
+```bash
+npm install
 npm --prefix frontend install
 ```
 
-### 2. Seed Demo Databases
+### Step 4: Start Backend Services
 
-```bash
-npm run seed
-# Reset and reseed fresh fictional Indian demo data:
-node scripts/seed-all.mjs --force
-```
-
-### 3. Start Backend Microservices + API Gateway (`:8080`)
+Open Terminal 1:
 
 ```bash
 npm run start:backend
 ```
 
-### 4. Start Frontend Development Server (`:5173`)
+### Step 5: Start Frontend
 
-In a separate terminal:
+Open Terminal 2:
 
 ```bash
-npm run dev:frontend
+npm --prefix frontend run dev
 ```
 
-Open **http://localhost:5173**. Vite proxies `/api/*` requests to `http://127.0.0.1:8080`.
+### Step 6: Access the Application
 
-### Available Root Scripts
+Frontend:
+http://localhost:5173/
 
-| Command                    | Description                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------- |
-| `npm run start:backend`  | Seeds idempotently and launches all 7 microservices + API Gateway                     |
-| `npm run dev:frontend`   | Starts the Vite React development server on port `5173`                             |
-| `npm run build:frontend` | Runs strict TypeScript compilation and Vite production build                          |
-| `npm run seed`           | Seeds databases (pass `--force` via `node scripts/seed-all.mjs --force` to reset) |
-| `npm run test:api`       | Runs integration, RBAC, Indian metadata, and concurrency tests                        |
+API Gateway:
+http://127.0.0.1:8080
 
 ---
 
-## Docker & MySQL Deployment
+## 9. Functional Testing Summary
 
-```bash
-# Build and start all services + frontend + API Gateway
-docker compose up --build
-
-# Include an optional MySQL 8.0 container initialized with database/mysql_schema.sql
-docker compose --profile mysql up --build
-```
-
----
-
-## REST API Reference
-
-All routes are served through the API Gateway (`http://127.0.0.1:8080`):
-
-| Service                   | Key Endpoints                                                                                                                                                                                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Gateway**         | `GET /api/gateway/health` · `GET /api/public/stats`                                                                                                                                                                                             |
-| **Auth**            | `POST /api/auth/register` · `POST /api/auth/login` · `POST /api/auth/refresh` · `POST /api/auth/logout` · `GET/PUT /api/auth/profile` · `POST /api/auth/forgot-password` · `GET /api/auth/users` · `GET /api/auth/audit-logs` |
-| **Patients**        | `GET/POST /api/patients` · `GET/PUT /api/patients/:id` · `GET /api/patients/:id/history` · `GET /api/patients/stats`                                                                                                                      |
-| **Doctors & Depts** | `GET/POST /api/doctors` · `GET/PUT/DELETE /api/doctors/:id` · `POST /api/doctors/:id/photo` · `GET/PUT /api/doctors/:id/availability` · `POST/DELETE /api/doctors/:id/blocked-dates` · `GET/POST /api/departments`                  |
-| **Appointments**    | `GET/POST /api/appointments` · `GET/PUT/DELETE /api/appointments/:id` · `GET /api/appointments/booked-slots` · `GET /api/appointments/stats`                                                                                              |
-| **EMR & Rx**        | `GET/POST /api/medical-records` · `GET /api/medical-records/:patientId` · `PUT /api/medical-records/:id` · `GET/POST /api/prescriptions` · `GET /api/prescriptions/:patientId` · `PUT /api/prescriptions/:id`                       |
-| **Billing**         | `GET/POST /api/invoices` · `GET /api/invoices/:id` · `GET/POST /api/payments` · `GET /api/payments/:patientId` · `GET /api/billing/stats`                                                                                              |
-| **Notifications**   | `GET/POST /api/notifications` · `GET /api/notifications/:userId` · `PUT /api/notifications/:id/read` · `POST /api/notifications/mark-all-read`                                                                                            |
+| S.No | Module                 | Test Coverage                    | Result |
+| ---- | ---------------------- | -------------------------------- | ------ |
+| 1    | Authentication         | Login and registration           | PASS   |
+| 2    | Dashboard              | Dashboard loading and statistics | PASS   |
+| 3    | Patient Management     | CRUD operations                  | PASS   |
+| 4    | Doctor Management      | CRUD operations                  | PASS   |
+| 5    | Appointment Management | Appointment operations           | PASS   |
+| 6    | Medical Records        | Record creation and retrieval    | PASS   |
+| 7    | Billing                | Billing operations               | PASS   |
+| 8    | Notifications          | Notification operations          | PASS   |
+| 9    | Backend Services       | Service startup and connectivity | PASS   |
+| 10   | Database               | Data persistence                 | PASS   |
 
 ---
 
-## Security & Data Integrity
+## 10. Project Outcomes
 
-- **Authentication & Hashing:** HS256 JWT access/refresh tokens with per-user salted `crypto.scryptSync` password hashing and `crypto.timingSafeEqual` verification.
-- **Role-Based Authorization:** Enforced on every backend microservice; public registration always assigns `PATIENT`. Patients cannot read other patients' medical records, prescriptions, invoices, or payments.
-- **Concurrent Double-Booking Prevention:** Enforced at the database layer via `UNIQUE(doctor_id, appointment_date, time_slot)` on `appointment_slots` inside `BEGIN IMMEDIATE` write transactions.
-- **Server-Side Billing Integrity:** Invoice subtotals, discounts, CGST/SGST splits, and payment balances are always calculated server-side. Raw payment card numbers and CVVs are never accepted or stored.
-- **Audit Logging:** Critical auth, patient, doctor, appointment, EMR, prescription, and billing actions write audit entries.
+- Successfully implemented a centralized Hospital Management System.
+- Organized backend functionality using independent microservices.
+- Integrated frontend components with backend REST APIs through an API Gateway.
+- Implemented dedicated modules for essential hospital operations.
+- Established database persistence for application data.
+- Verified application functionality through module-wise testing.
 
 ---
 
-## Testing & Verification
+## 11. Final Conclusion
 
-With the backend running:
+**MediCare – Hospital Management System** provides an integrated solution for managing essential hospital operations through a modular and scalable microservices architecture.
 
-```bash
-npm run test:api
-```
+All eight application modules have been implemented and subjected to functional verification. The backend microservices, API Gateway, frontend application, and database operations have also been verified through the documented test scenarios.
 
-Verified test coverage (`12/12` passing):
+Based on the completed functional tests and attached screenshots, all implemented modules are working as expected.
 
-- API Gateway health aggregation (`7/7` services `UP`)
-- Public live statistics, department listings, and doctor search
-- Login for all 5 roles & strict RBAC isolation (`403` enforcement)
-- Concurrent booking attempt on the same slot returning `[201, 409]`
-- Appointment reschedule and cancellation releasing locked slots
-- EMR & multi-medicine prescription creation
-- INR invoice generation with `12%` GST split (`CGST` + `SGST`) and `UPI` payment settlement
-- Presence of Indian identifiers (`aadhaarId` — 12 digits, `state`, `nmcRegNo`)
-- Unified cross-service chronological patient history aggregation
+The project successfully demonstrates the integration of frontend development, backend microservices, REST API communication, and database management in a full-stack application.
 
-Production frontend build:
+---
 
-```bash
-npm run build:frontend
-```
+## 12. Author
+
+**Developed By:** MOHAMMAD ARFAN
+**Student ID:** 2300030432
+
+**Project:** MediCare – Hospital Management System
+
+**Repository: [github.com/Arfan30432/WTN_Phase2_2300030432](https://github.com/Arfan30432/WTN_Phase2_2300030432)**
